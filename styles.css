@@ -1,0 +1,195 @@
+.bcc-view {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 12px 16px;
+}
+
+.bcc-toolbar {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-secondary);
+}
+
+.bcc-toolbar-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.bcc-segmented {
+	display: inline-flex;
+	flex-wrap: wrap;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	overflow: hidden;
+}
+
+.bcc-seg-btn {
+	border: none;
+	border-radius: 0;
+	padding: 4px 10px;
+	font-size: var(--font-ui-small);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	cursor: pointer;
+}
+
+.bcc-seg-btn.is-active {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-weight: 600;
+}
+
+.bcc-field {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+
+.bcc-field-label {
+	white-space: nowrap;
+}
+
+.bcc-select {
+	font-size: var(--font-ui-small);
+	padding: 3px 6px;
+	border-radius: var(--radius-s);
+	max-width: 100%;
+}
+
+.bcc-toolbar-cta {
+	margin-left: auto;
+	font-size: var(--font-ui-small);
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: var(--radius-s);
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	text-decoration: none;
+}
+
+.bcc-chart-card,
+.bcc-codeblock-card,
+.bcc-dashboard-card {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-primary);
+}
+
+.bcc-card-meta,
+.bcc-dashboard-header,
+.bcc-dashboard-card-top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.bcc-meta-summary {
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+
+.bcc-dashboard-card-title {
+	font-weight: 600;
+	font-size: var(--font-ui-medium);
+	color: var(--text-normal);
+}
+
+.bcc-card-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.bcc-btn {
+	font-size: var(--font-ui-small);
+	padding: 3px 9px;
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+
+.bcc-svg-host {
+	width: 100%;
+	overflow-x: auto;
+}
+
+.bcc-svg-stage {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.bcc-svg {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+.bcc-datum {
+	cursor: pointer;
+	transition: opacity 0.12s ease;
+}
+
+.bcc-datum:hover,
+.bcc-datum:focus {
+	opacity: 0.82;
+	outline: none;
+}
+
+.bcc-tooltip {
+	min-height: 20px;
+	font-size: var(--font-ui-small);
+	color: var(--text-normal);
+	padding: 2px 8px;
+	border-radius: var(--radius-s);
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	opacity: 0;
+	transition: opacity 0.12s ease;
+	align-self: flex-start;
+}
+
+.bcc-tooltip.is-visible {
+	opacity: 1;
+}
+
+.bcc-dashboard-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+	gap: 12px;
+}
+
+.bcc-empty-msg,
+.bcc-pro-gate {
+	padding: 14px;
+	border-radius: var(--radius-s);
+	background: var(--background-secondary);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.bcc-demo-controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 6px 0;
+}
+
+.bcc-demo-svg {
+	margin: 6px 0;
+}

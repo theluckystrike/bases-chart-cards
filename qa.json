@@ -1,0 +1,51 @@
+[
+	{
+		"feature": "chart-bar-view",
+		"caption": "Bases Chart Cards view rendering a theme-aware Bar chart with Copy SVG and aggregation controls.",
+		"note": "Metrics/Overview.md",
+		"eval": "(() => { const p = app.plugins.plugins['bases-chart-cards']; p?.openChartView({ mode: 'single', source: 'vault', chartType: 'bar', groupBy: 'status', metric: 'amount', aggregation: 'sum' }); })()",
+		"wait": 1000
+	},
+	{
+		"feature": "chart-pro-dashboard",
+		"caption": "Pro mode displaying the multi-chart Dashboard grid with saved multi-series Line and Stacked Bar presets.",
+		"note": "Metrics/Overview.md",
+		"eval": "(() => { const p = app.plugins.plugins['bases-chart-cards']; if (p?.pro) { p.pro.opts.http = async () => ({ status: 200, json: { data: { viewer: { login: 'demo' }, user: { sponsorshipForViewerAsSponsor: { isActive: true, isOneTimePayment: false, tier: { name: '$5 a month', monthlyPriceInCents: 500 } } } } } }); app.secretStorage.setSecret('bases-chart-cards-github-token', 'gho_' + '0'.repeat(36)); p.pro.refreshNow().then(() => { p.settings.presets = [ { id: 'p1', name: 'Monthly Revenue by Team', type: 'line', source: 'vault', groupBy: 'date', metric: 'amount', aggregation: 'sum', series: 'team', timeBucket: 'month', limit: 12 }, { id: 'p2', name: 'Monthly Stacked Breakdown', type: 'stacked-bar', source: 'vault', groupBy: 'date', metric: 'amount', aggregation: 'sum', series: 'team', timeBucket: 'month', limit: 12 } ]; p.openChartView({ mode: 'dashboard' }); }); } })()",
+		"wait": 1200
+	},
+	{
+		"feature": "settings-pro",
+		"caption": "Settings tab with chart defaults, Pro multi-series and export toggles, and the Pro catalog value card.",
+		"note": "Metrics/Overview.md",
+		"eval": "(() => { const p = app.plugins.plugins['bases-chart-cards']; p?.pro?.signOut(); app.setting.open(); app.setting.openTabById('bases-chart-cards'); })()",
+		"wait": 800,
+		"after": "app.setting.close()"
+	},
+	{
+		"feature": "what-pro",
+		"caption": "Interactive What Pro adds modal with in-memory multi-series, time-bucket, dashboard preset, and SVG or CSV export demos.",
+		"note": "Metrics/Overview.md",
+		"commands": ["bases-chart-cards:what-pro-adds"],
+		"wait": 800,
+		"after": "document.querySelectorAll('.modal-close-button').forEach((b) => b.click())"
+	},
+	{
+		"feature": "bases-chart-cards",
+		"caption": "Switching Bases Chart Cards between Bar and Donut charts on a Q4 revenue dataset.",
+		"frames": [
+			{
+				"note": "Metrics/Overview.md",
+				"eval": "(() => { const p = app.plugins.plugins['bases-chart-cards']; p?.openChartView({ mode: 'single', source: 'vault', chartType: 'bar', groupBy: 'status', metric: 'amount', aggregation: 'sum' }); })()",
+				"hold": 1200
+			},
+			{
+				"eval": "(() => { const p = app.plugins.plugins['bases-chart-cards']; p?.openChartView({ mode: 'single', source: 'vault', chartType: 'donut', groupBy: 'team', metric: 'amount', aggregation: 'sum' }); })()",
+				"hold": 1200
+			},
+			{
+				"eval": "(() => { const p = app.plugins.plugins['bases-chart-cards']; p?.openChartView({ mode: 'single', source: 'vault', chartType: 'bar', groupBy: 'category', metric: 'hours', aggregation: 'avg' }); })()",
+				"hold": 1200
+			}
+		]
+	}
+]

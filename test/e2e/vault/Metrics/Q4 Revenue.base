@@ -1,0 +1,9 @@
+filters:
+  and:
+    - file.inFolder("Metrics")
+    - status != "Archived"
+views:
+  - type: table
+    name: Q4 Revenue
+    groupBy:
+      property: status
