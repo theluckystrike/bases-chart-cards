@@ -1,11 +1,11 @@
 {
-	"id": "bases-chart-cards",
-	"name": "Bases Chart Cards",
-	"version": "1.0.0",
-	"minAppVersion": "1.13.4",
-	"description": "Render interactive Bar, Donut, Line, and Stacked Bar SVG charts from Bases and note frontmatter.",
-	"author": "Michael Lip",
-	"authorUrl": "https://github.com/theluckystrike",
-	"fundingUrl": "https://github.com/sponsors/theluckystrike",
-	"isDesktopOnly": false
+  "id": "bases-chart-cards",
+  "name": "Bases Chart Cards",
+  "version": "1.0.1",
+  "minAppVersion": "1.13.4",
+  "description": "Render interactive Bar, Donut, Line, and Stacked Bar SVG charts from Bases and note frontmatter.",
+  "author": "Michael Lip",
+  "authorUrl": "https://github.com/theluckystrike",
+  "fundingUrl": "https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565",
+  "isDesktopOnly": false
 }
