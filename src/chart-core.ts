@@ -150,14 +150,14 @@ export function escapeXml(text: string): string {
 
 export function formatNumber(value: number): string {
 	if (!Number.isFinite(value)) return '0';
-	const abs = Math.abs(value);
-	if (Number.isInteger(value)) {
-		if (abs >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-		if (abs >= 10_000) return `${(value / 1_000).toFixed(1).replace(/\.0$/, '')}k`;
-		return String(value);
-	}
-	if (abs >= 100) return value.toFixed(1).replace(/\.0$/, '');
-	return value.toFixed(2).replace(/\.?0+$/, '');
+	const normalized = Object.is(value, -0) ? 0 : value;
+	const abs = Math.abs(normalized);
+	if (abs >= 1_000_000_000) return `${(normalized / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}B`;
+	if (abs >= 1_000_000) return `${(normalized / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+	if (abs >= 10_000) return `${(normalized / 1_000).toFixed(1).replace(/\.0$/, '')}k`;
+	if (Number.isInteger(normalized)) return String(normalized);
+	if (abs >= 100) return normalized.toFixed(1).replace(/\.0$/, '');
+	return normalized.toFixed(2).replace(/\.?0+$/, '');
 }
 
 /** Parses an ISO YYYY-MM-DD prefix from a string or Date into UTC year/month/day parts. */
@@ -238,10 +238,14 @@ export function extractCategoryString(raw: unknown): string | null {
 export function extractNumericValue(raw: unknown): number | null {
 	if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
 	if (typeof raw === 'string') {
-		const cleaned = raw.trim().replace(/[$€£¥%\s]/g, '').replace(/,/g, '');
+		const trimmed = raw.trim();
+		const isAccountingNegative = trimmed.startsWith('(') && trimmed.endsWith(')');
+		const unwrapped = isAccountingNegative ? trimmed.slice(1, -1) : trimmed;
+		const cleaned = unwrapped.replace(/[$€£¥%\s]/g, '').replace(/,/g, '');
 		if (!cleaned) return null;
 		const parsed = Number(cleaned);
-		return Number.isFinite(parsed) ? parsed : null;
+		if (!Number.isFinite(parsed)) return null;
+		return isAccountingNegative ? -Math.abs(parsed) : parsed;
 	}
 	return null;
 }
@@ -815,11 +819,17 @@ export function computeNiceAxis(maxValue: number, targetTicks = 4): AxisScale {
 	else if (residual <= 5) niceFactor = 5;
 	else niceFactor = 10;
 
-	const step = roundFloat(niceFactor * magnitude);
-	const niceMax = roundFloat(Math.ceil(safeMax / step) * step);
+	const rawNiceStep = niceFactor * magnitude;
+	const roundedStep = roundFloat(rawNiceStep);
+	const step = roundedStep > 0 ? roundedStep : rawNiceStep;
+	const rawNiceMax = Math.ceil(safeMax / step) * step;
+	const niceMax = roundedStep > 0 ? roundFloat(rawNiceMax) : rawNiceMax;
 	const ticks: number[] = [];
-	for (let v = 0; v <= niceMax + step * 0.001; v += step) {
-		ticks.push(roundFloat(v));
+	const maxTicks = tickCount * 4;
+	for (let i = 0; i <= maxTicks; i += 1) {
+		const v = i * step;
+		if (v > niceMax + step * 0.001) break;
+		ticks.push(roundedStep > 0 ? roundFloat(v) : Number(v.toPrecision(6)));
 	}
 	return { min: 0, max: niceMax, step, ticks };
 }

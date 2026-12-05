@@ -1,7 +1,7 @@
 {
   "id": "bases-chart-cards",
   "name": "Bases Chart Cards",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minAppVersion": "1.13.4",
   "description": "Render interactive Bar, Donut, Line, and Stacked Bar SVG charts from Bases and note frontmatter.",
   "author": "Michael Lip",

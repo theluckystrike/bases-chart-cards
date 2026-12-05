@@ -1,9 +1,13 @@
 {
 	"id": "bases-chart-cards",
 	"name": "Bases Chart Cards",
-	"version": "1.0.0",
-	"changes": [],
-	"tip": "",
+	"version": "1.1.0",
+	"changes": [
+		"Format large fractional metrics cleanly with compact k, M, and B suffixes on chart axes and labels.",
+		"Support accounting-style parenthesized negative numbers such as ($1,250.50) in frontmatter metrics.",
+		"Guard tiny fractional axis scales against zero-step tick overflow."
+	],
+	"tip": "Use a bases-chart code block to embed live SVG charts directly inside any note.",
 	"thanks": "Thank you for using Bases Chart Cards.",
 	"related": []
 }

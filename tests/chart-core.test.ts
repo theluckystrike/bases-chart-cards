@@ -10,6 +10,7 @@ import {
 	escapeXml,
 	exportAggregatedCsv,
 	extractNumericValue,
+	formatNumber,
 	matchesBaseFilter,
 	parseBaseChartSource,
 	parseChartBlockSpec,
@@ -249,6 +250,18 @@ describe('axis scaling, CSV RFC-4180 export, and helpers', () => {
 		const zeroAxis = computeNiceAxis(0, 4);
 		expect(zeroAxis.max).toBeGreaterThan(0);
 		expect(zeroAxis.ticks[0]).toBe(0);
+
+		const tinyAxis = computeNiceAxis(0.00005, 4);
+		expect(tinyAxis.step).toBeGreaterThan(0);
+		expect(tinyAxis.max).toBeGreaterThanOrEqual(0.00005);
+		expect(tinyAxis.ticks.length).toBeGreaterThanOrEqual(2);
+		expect(tinyAxis.ticks.length).toBeLessThanOrEqual(16);
+
+		expect(formatNumber(12500.5)).toBe('12.5k');
+		expect(formatNumber(1_500_000.25)).toBe('1.5M');
+		expect(formatNumber(2_400_000_000)).toBe('2.4B');
+		expect(formatNumber(-0)).toBe('0');
+		expect(extractNumericValue('($1,250.50)')).toBe(-1250.5);
 	});
 
 	it('exports RFC-4180 CSV with proper quoting for commas, quotes, and newlines', () => {
