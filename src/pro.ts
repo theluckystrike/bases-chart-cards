@@ -29,7 +29,7 @@ export const SPONSORS: SponsorsConfig = {
 export const PRO_UI = {
 	proSummary:
 		'Pro adds multi-series Line and Stacked Bar charts, time-bucket grouping (day, week, month, quarter), a multi-chart Dashboard grid with saved presets, and high-res SVG and CSV vault exports.',
-	priceText: 'Sponsor $9 a month, or $29 once. When you have paid $29 in total, Pro stays on.',
+	priceText: 'Sponsor $29 once for lifetime Pro, or $9/mo (cancel anytime).',
 };
 
 export const MULTI_SERIES_PRO_LEAD = `Multi-series Line and Stacked Bar charts are ${PRO_LABEL} features.`;

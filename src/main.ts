@@ -250,6 +250,8 @@ export default class BasesChartCardsPlugin extends Plugin {
 		this.codeBlockChildren.clear();
 		this.unsubPro?.();
 		this.unsubPro = null;
+		this.pro = null;
+		this.hello = null;
 		resetPro();
 	}
 
@@ -364,14 +366,18 @@ export default class BasesChartCardsPlugin extends Plugin {
 			const basePath = normalizeVaultPath(normalizedSource.slice('base:'.length));
 			const abstract = this.app.vault.getAbstractFileByPath(basePath);
 			if (abstract instanceof TFile) {
-				const yamlText = await this.app.vault.cachedRead(abstract);
-				const filter = parseBaseChartSource(yamlText);
-				const filtered = allRecords.filter((rec) => matchesBaseFilter(rec, filter));
-				return {
-					label: `Base: ${basePath}`,
-					records: filtered,
-					defaultGroupBy: filter.groupBy,
-				};
+				try {
+					const yamlText = await this.app.vault.cachedRead(abstract);
+					const filter = parseBaseChartSource(yamlText);
+					const filtered = allRecords.filter((rec) => matchesBaseFilter(rec, filter));
+					return {
+						label: `Base: ${basePath}`,
+						records: filtered,
+						defaultGroupBy: filter.groupBy,
+					};
+				} catch {
+					return { label: `Base: ${basePath}`, records: [] };
+				}
 			}
 			return { label: `Base: ${basePath}`, records: [] };
 		}
@@ -440,11 +446,13 @@ export default class BasesChartCardsPlugin extends Plugin {
 		header.createSpan({
 			cls: 'bcc-meta-summary',
 			text: `${loaded.label} · ${data.totalRecords} note${data.totalRecords === 1 ? '' : 's'}`,
+			attr: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
 		});
 		const copyBtn = header.createEl('button', {
 			type: 'button',
 			cls: 'bcc-btn',
 			text: 'Copy SVG',
+			attr: { 'aria-label': 'Copy chart SVG' },
 		});
 		copyBtn.addEventListener('click', () => {
 			void this.copyChartSvg(data);
@@ -514,7 +522,11 @@ export default class BasesChartCardsPlugin extends Plugin {
 			current = current ? `${current}/${part}` : part;
 			const existing = this.app.vault.getAbstractFileByPath(current);
 			if (!existing) {
-				await this.app.vault.createFolder(current);
+				try {
+					await this.app.vault.createFolder(current);
+				} catch {
+					// Folder may already exist due to a concurrent export or case-insensitive FS
+				}
 			} else if (!(existing instanceof TFolder)) {
 				break;
 			}

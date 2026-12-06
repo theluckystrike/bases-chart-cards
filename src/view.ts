@@ -149,6 +149,9 @@ export class BasesChartCardsView extends ItemView {
 
 	async onClose(): Promise<void> {
 		this.renderSeq += 1;
+		this.lastData = null;
+		this.contentEl.removeClass('bcc-view');
+		this.contentEl.empty();
 		await super.onClose();
 	}
 
@@ -274,11 +277,15 @@ export class BasesChartCardsView extends ItemView {
 		});
 		this.lastData = data;
 
-		const card = container.createDiv({ cls: 'bcc-chart-card' });
+		const card = container.createDiv({
+			cls: 'bcc-chart-card',
+			attr: { role: 'region', 'aria-label': 'Chart preview' },
+		});
 		const metaBar = card.createDiv({ cls: 'bcc-card-meta' });
 		metaBar.createSpan({
 			cls: 'bcc-meta-summary',
 			text: `${loaded.label} · ${data.totalRecords} matching note${data.totalRecords === 1 ? '' : 's'} · ${data.categories.length} bucket${data.categories.length === 1 ? '' : 's'}`,
+			attr: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
 		});
 
 		const actions = metaBar.createDiv({ cls: 'bcc-card-actions' });
@@ -339,16 +346,23 @@ export class BasesChartCardsView extends ItemView {
 		container: HTMLElement,
 		discovered: { allKeys: string[]; numericKeys: string[]; dateKeys: string[] },
 	): void {
-		const toolbar = container.createDiv({ cls: 'bcc-toolbar' });
+		const toolbar = container.createDiv({
+			cls: 'bcc-toolbar',
+			attr: { role: 'toolbar', 'aria-label': 'Chart controls' },
+		});
 
 		// Row 1: Mode switcher + Source selector + Chart type buttons + Pro CTA
 		const row1 = toolbar.createDiv({ cls: 'bcc-toolbar-row' });
 
-		const modeGroup = row1.createDiv({ cls: 'bcc-segmented' });
+		const modeGroup = row1.createDiv({
+			cls: 'bcc-segmented',
+			attr: { role: 'group', 'aria-label': 'View mode' },
+		});
 		const singleBtn = modeGroup.createEl('button', {
 			type: 'button',
 			cls: `bcc-seg-btn${this.mode === 'single' ? ' is-active' : ''}`,
 			text: 'Single chart',
+			attr: { 'aria-pressed': this.mode === 'single' ? 'true' : 'false' },
 		});
 		singleBtn.setAttr('data-mode', 'single');
 		singleBtn.addEventListener('click', () => {
@@ -359,11 +373,13 @@ export class BasesChartCardsView extends ItemView {
 			type: 'button',
 			cls: `bcc-seg-btn${this.mode === 'dashboard' ? ' is-active' : ''}`,
 			text: isPro() ? 'Dashboard' : proLabel('Dashboard'),
+			attr: { 'aria-pressed': this.mode === 'dashboard' ? 'true' : 'false' },
 		});
 		dashBtn.setAttr('data-mode', 'dashboard');
 		dashBtn.addEventListener('click', () => {
 			void this.setViewConfig({ mode: 'dashboard' });
 		});
+		bindGroupArrowKeys(modeGroup);
 
 		if (this.mode === 'dashboard') {
 			if (!isPro()) {
@@ -392,7 +408,10 @@ export class BasesChartCardsView extends ItemView {
 			void this.setViewConfig({ source: sourceSelect.value });
 		});
 
-		const typeGroup = row1.createDiv({ cls: 'bcc-segmented' });
+		const typeGroup = row1.createDiv({
+			cls: 'bcc-segmented',
+			attr: { role: 'group', 'aria-label': 'Chart type' },
+		});
 		const chartTypes: { id: ChartType; label: string; pro: boolean }[] = [
 			{ id: 'bar', label: 'Bar', pro: false },
 			{ id: 'donut', label: 'Donut', pro: false },
@@ -400,16 +419,19 @@ export class BasesChartCardsView extends ItemView {
 			{ id: 'stacked-bar', label: isPro() ? 'Stacked' : proLabel('Stacked'), pro: true },
 		];
 		for (const ct of chartTypes) {
+			const active = this.chartType === ct.id;
 			const btn = typeGroup.createEl('button', {
 				type: 'button',
-				cls: `bcc-seg-btn bcc-type-btn${this.chartType === ct.id ? ' is-active' : ''}`,
+				cls: `bcc-seg-btn bcc-type-btn${active ? ' is-active' : ''}`,
 				text: ct.label,
+				attr: { 'aria-pressed': active ? 'true' : 'false' },
 			});
 			btn.setAttr('data-chart-type', ct.id);
 			btn.addEventListener('click', () => {
 				void this.setViewConfig({ chartType: ct.id });
 			});
 		}
+		bindGroupArrowKeys(typeGroup);
 
 		if (!isPro()) {
 			const cta = row1.createEl('a', {
@@ -498,7 +520,10 @@ export class BasesChartCardsView extends ItemView {
 	): void {
 		const wrap = parent.createEl('label', { cls: 'bcc-field' });
 		wrap.createSpan({ cls: 'bcc-field-label', text: labelText });
-		const select = wrap.createEl('select', { cls: 'bcc-select' });
+		const select = wrap.createEl('select', {
+			cls: 'bcc-select',
+			attr: { 'aria-label': labelText },
+		});
 		for (const opt of options) {
 			const o = select.createEl('option', {
 				value: opt,
@@ -514,6 +539,7 @@ export class BasesChartCardsView extends ItemView {
 		header.createSpan({
 			cls: 'bcc-meta-summary',
 			text: `Saved presets (${this.plugin.settings.presets.length})`,
+			attr: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
 		});
 
 		const grid = container.createDiv({ cls: 'bcc-dashboard-grid' });
@@ -540,6 +566,7 @@ export class BasesChartCardsView extends ItemView {
 				type: 'button',
 				cls: 'bcc-btn',
 				text: 'Open',
+				attr: { 'aria-label': `Open preset ${preset.name}` },
 			});
 			openBtn.addEventListener('click', () => {
 				void this.setViewConfig({
@@ -558,6 +585,7 @@ export class BasesChartCardsView extends ItemView {
 				type: 'button',
 				cls: 'bcc-btn',
 				text: 'Remove',
+				attr: { 'aria-label': `Remove preset ${preset.name}` },
 			});
 			delBtn.addEventListener('click', () => {
 				void this.plugin.deletePreset(preset.id).then(() => this.render());
@@ -577,6 +605,26 @@ export class BasesChartCardsView extends ItemView {
 			mountInteractiveSvg(svgHost, renderChartSvg(data, { width: 520, height: 260 }));
 		}
 	}
+}
+
+function bindGroupArrowKeys(groupEl: HTMLElement): void {
+	groupEl.addEventListener('keydown', (evt: KeyboardEvent) => {
+		if (evt.key !== 'ArrowLeft' && evt.key !== 'ArrowRight' && evt.key !== 'Home' && evt.key !== 'End') {
+			return;
+		}
+		const buttons = Array.from(groupEl.querySelectorAll<HTMLButtonElement>('button'));
+		if (buttons.length <= 1) return;
+		const active = evt.target as HTMLButtonElement | null;
+		const idx = active ? buttons.indexOf(active) : -1;
+		if (idx < 0) return;
+		let nextIdx = idx;
+		if (evt.key === 'ArrowRight') nextIdx = (idx + 1) % buttons.length;
+		else if (evt.key === 'ArrowLeft') nextIdx = (idx - 1 + buttons.length) % buttons.length;
+		else if (evt.key === 'Home') nextIdx = 0;
+		else if (evt.key === 'End') nextIdx = buttons.length - 1;
+		evt.preventDefault();
+		buttons[nextIdx]?.focus();
+	});
 }
 
 function mergeOptions(primary: string[], extras: string[]): string[] {
